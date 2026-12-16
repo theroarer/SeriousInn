@@ -1952,7 +1952,8 @@
 
         getProviderHeaders(provider = this.provider) {
             const headers = { 'Content-Type': 'application/json' };
-            if (provider !== 'strata') headers['Authorization'] = `Bearer ${this.getApiKey(provider)}`;
+            const key = this.getApiKey(provider);
+            if (provider !== 'strata' || key) headers['Authorization'] = `Bearer ${key}`;
             if (provider === 'openrouter') {
                 headers['HTTP-Referer'] = window.location.href;
                 headers['X-Title'] = 'Roleplay Chat';
@@ -3282,10 +3283,10 @@
         loadSettings() {
             document.getElementById('providerSelect').value = this.provider;
             const providerNames = { openrouter: 'OpenRouter', nanogpt: 'NanoGPT', strata: 'OpenAI' };
-            document.getElementById('apiKeyLabel').textContent = this.provider === 'strata' ? 'API Key (not used by OpenAI-compatible servers):' : `${providerNames[this.provider]} API Key:`;
-            document.getElementById('apiKeyInput').placeholder = this.provider === 'openrouter' ? 'sk-or-...' : this.provider === 'nanogpt' ? 'NanoGPT API key' : 'Not required';
+            document.getElementById('apiKeyLabel').textContent = this.provider === 'strata' ? 'API Key (only if your OpenAI-compatible server requires one):' : `${providerNames[this.provider]} API Key:`;
+            document.getElementById('apiKeyInput').placeholder = this.provider === 'openrouter' ? 'sk-or-...' : this.provider === 'nanogpt' ? 'NanoGPT API key' : 'Leave empty if your server needs no key';
             document.getElementById('apiKeyInput').value = this.getApiKey();
-            document.getElementById('apiKeyInput').disabled = this.provider === 'strata';
+            document.getElementById('apiKeyInput').disabled = false;
             document.getElementById('nanogptEndpointRow').hidden = this.provider !== 'nanogpt';
             document.getElementById('strataEndpointRow').hidden = this.provider !== 'strata';
             document.getElementById('strataEndpointInput').value = StorageManager.getItem('strata_base_url') || 'http://127.0.0.1:8080/v1';
